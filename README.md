@@ -51,3 +51,24 @@ Cada servicio publica un `.env.example` y los archivos `.env` se excluyen con `.
 - **Base lógica:** MongoDB, base lógica propia del servicio; Mongoose para Node.js o Motor/Pydantic para Python.
 - **Arranque en Docker/Render:** `node server.js`.
 
+## Cómo ejecutarlo
+
+Con Docker, desde esta carpeta (levanta el servicio y su base de datos MongoDB):
+
+```
+docker compose up -d --build
+```
+
+El servicio queda en http://localhost:5001. Verifica con `/ping`, `/health` y `/usuarios`.
+
+Pruebas de sintaxis:
+
+```
+npm install
+npm test
+```
+
+## Contrato OpenAPI
+
+Los endpoints de este servicio están definidos en [`openapi.yaml`](openapi.yaml). Cada operación indica en `x-estado` si ya está `implementado`, si es un `esqueleto` o si está `planificado`.
+

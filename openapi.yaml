@@ -1,0 +1,373 @@
+openapi: 3.0.3
+info:
+  title: 'ms-usuarios: Identidad y Acceso'
+  version: 0.1.0
+  description: 'Usuarios, roles e inicio de sesion. Es el dueno de los datos de usuario (Data Delegate).
+    Base logica: usuarios_db.
+
+
+    Estado de cada operacion (campo x-estado): implementado = ya existe en el codigo del repositorio;
+    esqueleto = existe una version basica (listar, ver por id, crear) que debe completarse con las reglas
+    de negocio; planificado = solo documentado, falta construirlo.'
+servers:
+- url: http://localhost:3001
+  description: Directo, en desarrollo
+- url: http://localhost:9080/ms-usuarios
+  description: Por Traefik, en desarrollo
+tags:
+- name: Salud
+  description: Convenciones /ping y /health
+- name: Sesion
+  description: Inicio de sesion
+- name: Usuarios
+  description: Gestion de usuarios y roles
+paths:
+  /ping:
+    get:
+      summary: Comprobacion rapida de que el servicio responde
+      tags:
+      - Salud
+      operationId: ping
+      responses:
+        '200':
+          description: El servicio responde
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ping'
+      x-operacion: Convencion /ping
+      x-estado: implementado
+  /health:
+    get:
+      summary: Comprobacion profunda con la base de datos
+      tags:
+      - Salud
+      operationId: health
+      responses:
+        '200':
+          description: Servicio y base de datos en buen estado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Salud'
+        '503':
+          description: La base de datos no responde
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Salud'
+      x-operacion: Convencion /health
+      x-estado: implementado
+  /usuarios/login:
+    post:
+      summary: Iniciar sesion
+      tags:
+      - Sesion
+      description: 'Verifica la contrasena contra su hash (bcrypt) y devuelve un token JWT de corta duracion.
+
+
+        Rol autorizado: Todos.'
+      operationId: iniciarSesion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                correo:
+                  type: string
+                  format: email
+                contrasena:
+                  type: string
+                  format: password
+              required:
+              - correo
+              - contrasena
+      responses:
+        '200':
+          description: Sesion iniciada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token: &id002
+                    type: string
+                  usuario:
+                    $ref: '#/components/schemas/UsuarioResumen'
+        '401':
+          description: Credenciales incorrectas o usuario desactivado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      x-operacion: A-01 (RF-26)
+      x-estado: planificado
+  /usuarios:
+    get:
+      summary: Listar usuarios
+      tags: &id001
+      - Usuarios
+      description: 'Rol autorizado: Administrador.'
+      operationId: listarUsuarios
+      parameters:
+      - name: rol
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - Residente
+          - Tecnico
+          - Administrador
+      - name: activo
+        in: query
+        required: false
+        schema: &id006
+          type: boolean
+      - name: pagina
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: limite
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      responses:
+        '200':
+          description: Lista de usuarios
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Usuario'
+        '503': &id003
+          description: Base de datos no disponible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      x-operacion: Q-15 (RF-27)
+      x-estado: esqueleto
+    post:
+      summary: Crear usuario
+      tags: *id001
+      description: 'Crea un usuario activo con su contrasena cifrada (bcrypt).
+
+
+        Rol autorizado: Administrador.'
+      operationId: crearUsuario
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nombre: *id002
+                correo:
+                  type: string
+                  format: email
+                contrasena_inicial:
+                  type: string
+                  format: password
+                rol:
+                  type: string
+                  enum:
+                  - Residente
+                  - Tecnico
+                  - Administrador
+              required:
+              - nombre
+              - correo
+              - contrasena_inicial
+              - rol
+      responses:
+        '201':
+          description: Usuario creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Usuario'
+        '400': &id004
+          description: Datos invalidos o faltantes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: El correo ya esta registrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503': *id003
+      x-operacion: A-03 (RF-27)
+      x-estado: esqueleto
+  /usuarios/{usuario_id}:
+    get:
+      summary: Consultar un usuario
+      tags: *id001
+      description: Lo usa api-bff para validar que el tecnico existe, esta activo y tiene el rol correcto.
+      operationId: obtenerUsuario
+      parameters:
+      - name: usuario_id
+        in: path
+        required: true
+        schema: *id002
+        description: Identificador
+      responses:
+        '200':
+          description: Usuario
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Usuario'
+        '404': &id005
+          description: No encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      x-operacion: Apoyo a DS-03 (validar tecnico)
+      x-estado: esqueleto
+    put:
+      summary: Editar usuario y asignar rol
+      tags: *id001
+      description: 'Rol autorizado: Administrador.'
+      operationId: editarUsuario
+      parameters:
+      - name: usuario_id
+        in: path
+        required: true
+        schema: *id002
+        description: Identificador
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nombre: *id002
+                correo:
+                  type: string
+                  format: email
+                rol:
+                  type: string
+                  enum:
+                  - Residente
+                  - Tecnico
+                  - Administrador
+      responses:
+        '200':
+          description: Usuario actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Usuario'
+        '400': *id004
+        '404': *id005
+      x-operacion: A-04 (RF-27)
+      x-estado: planificado
+  /usuarios/{usuario_id}/desactivar:
+    patch:
+      summary: Desactivar usuario
+      tags: *id001
+      description: 'El usuario no puede volver a iniciar sesion. Sus registros se conservan.
+
+
+        Rol autorizado: Administrador.'
+      operationId: desactivarUsuario
+      parameters:
+      - name: usuario_id
+        in: path
+        required: true
+        schema: *id002
+        description: Identificador
+      responses:
+        '200':
+          description: Usuario desactivado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Usuario'
+        '404': *id005
+      x-operacion: A-05 (RF-27)
+      x-estado: planificado
+components:
+  schemas:
+    Error:
+      type: object
+      properties:
+        error: *id002
+        campos:
+          type: array
+          items: *id002
+      required:
+      - error
+    Ping:
+      type: object
+      properties:
+        servicio: *id002
+        estado:
+          type: string
+          enum:
+          - ok
+    Salud:
+      type: object
+      properties:
+        servicio: *id002
+        estado:
+          type: string
+          enum:
+          - ok
+          - error
+        baseDeDatos: *id002
+        fecha:
+          type: string
+          format: date-time
+    Mensaje:
+      type: object
+      properties:
+        mensaje: *id002
+    Usuario:
+      type: object
+      properties:
+        usuario_id: *id002
+        nombre: *id002
+        correo:
+          type: string
+          format: email
+        rol:
+          type: string
+          enum:
+          - Residente
+          - Tecnico
+          - Administrador
+        activo: *id006
+    UsuarioResumen:
+      type: object
+      properties:
+        usuario_id: *id002
+        nombre: *id002
+        rol: *id002
+  securitySchemes:
+    claveInterna:
+      type: apiKey
+      in: header
+      name: x-clave-interna
+      description: 'Solo se exige si la variable CLAVE_INTERNA esta definida (ADR-0013). Los endpoints
+        son internos: solo los llama api-bff.'
+security:
+- claveInterna: []
+- {}
