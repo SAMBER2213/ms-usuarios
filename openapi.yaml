@@ -103,7 +103,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
       x-operacion: A-01 (RF-26)
-      x-estado: planificado
+      x-estado: implementado
   /usuarios:
     get:
       summary: Listar usuarios
@@ -144,6 +144,11 @@ paths:
       responses:
         '200':
           description: Lista de usuarios
+          headers:
+            X-Total-Count:
+              description: Total de usuarios que cumplen los filtros
+              schema:
+                type: integer
           content:
             application/json:
               schema:
@@ -157,7 +162,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
       x-operacion: Q-15 (RF-27)
-      x-estado: esqueleto
+      x-estado: implementado
     post:
       summary: Crear usuario
       tags: *id001
@@ -212,7 +217,7 @@ paths:
                 $ref: '#/components/schemas/Error'
         '503': *id003
       x-operacion: A-03 (RF-27)
-      x-estado: esqueleto
+      x-estado: implementado
   /usuarios/{usuario_id}:
     get:
       summary: Consultar un usuario
@@ -239,7 +244,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
       x-operacion: Apoyo a DS-03 (validar tecnico)
-      x-estado: esqueleto
+      x-estado: implementado
     put:
       summary: Editar usuario y asignar rol
       tags: *id001
@@ -278,7 +283,7 @@ paths:
         '400': *id004
         '404': *id005
       x-operacion: A-04 (RF-27)
-      x-estado: planificado
+      x-estado: implementado
   /usuarios/{usuario_id}/desactivar:
     patch:
       summary: Desactivar usuario
@@ -303,7 +308,7 @@ paths:
                 $ref: '#/components/schemas/Usuario'
         '404': *id005
       x-operacion: A-05 (RF-27)
-      x-estado: planificado
+      x-estado: implementado
 components:
   schemas:
     Error:
