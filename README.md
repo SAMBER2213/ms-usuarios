@@ -39,7 +39,9 @@ No llama a ningún otro servicio.
 
 - `PORT`
 - `MONGODB_URI` (de `usuarios_db`)
-- `JWT_SECRET`
+- `JWT_SECRET` (firma el token; tiene un valor solo para desarrollo)
+- `JWT_EXPIRA` (por defecto `8h`)
+- `CLAVE_INTERNA` (opcional)
 
 Cada servicio publica un `.env.example` y los archivos `.env` se excluyen con `.gitignore` (RNF-06).
 
@@ -47,7 +49,7 @@ Cada servicio publica un `.env.example` y los archivos `.env` se excluyen con `.
 
 - **Lenguaje y framework:** Node.js + Express.
 - **Responsabilidad que justifica el stack:** Cuentas, roles y autenticación.
-- **Librerías:** express, mongoose, bcrypt, jsonwebtoken, dotenv.
+- **Librerías:** express, mongoose, bcryptjs, jsonwebtoken.
 - **Base lógica:** MongoDB, base lógica propia del servicio; Mongoose para Node.js o Motor/Pydantic para Python.
 - **Arranque en Docker/Render:** `node server.js`.
 
@@ -61,7 +63,9 @@ docker compose up -d --build
 
 El servicio queda en http://localhost:5001. Verifica con `/ping`, `/health` y `/usuarios`.
 
-Pruebas de sintaxis:
+Usuarios de ejemplo (contraseña de desarrollo `Demo1234`, se cargan solo si la base está vacía): `ana@ejemplo.com` y `carlos@ejemplo.com` (Residente), `luis@ejemplo.com` y `sofia@ejemplo.com` (Tecnico), `marta@ejemplo.com` (Administrador). Si tiene datos de una versión anterior, bórrelos con `docker compose down -v`.
+
+Pruebas automáticas (no necesitan MongoDB):
 
 ```
 npm install

@@ -1,20 +1,42 @@
 [
   {
+    "usuario_id": "64f000000000000000000001",
     "nombre": "Ana Torres",
     "correo": "ana@ejemplo.com",
+    "contrasena": "Demo1234",
     "rol": "Residente",
     "activo": true
   },
   {
+    "usuario_id": "64f000000000000000000002",
     "nombre": "Luis Perez",
     "correo": "luis@ejemplo.com",
+    "contrasena": "Demo1234",
     "rol": "Tecnico",
     "activo": true
   },
   {
+    "usuario_id": "64f000000000000000000003",
     "nombre": "Marta Rios",
     "correo": "marta@ejemplo.com",
+    "contrasena": "Demo1234",
     "rol": "Administrador",
+    "activo": true
+  },
+  {
+    "usuario_id": "64f000000000000000000004",
+    "nombre": "Carlos Mejia",
+    "correo": "carlos@ejemplo.com",
+    "contrasena": "Demo1234",
+    "rol": "Residente",
+    "activo": true
+  },
+  {
+    "usuario_id": "64f000000000000000000005",
+    "nombre": "Sofia Vargas",
+    "correo": "sofia@ejemplo.com",
+    "contrasena": "Demo1234",
+    "rol": "Tecnico",
     "activo": true
   }
 ]

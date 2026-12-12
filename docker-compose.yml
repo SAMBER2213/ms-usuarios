@@ -19,6 +19,7 @@ services:
     environment:
       PORT: "3001"
       MONGODB_URI: mongodb://mongo:27017/usuarios_db
+      JWT_SECRET: ${JWT_SECRET:-secreto-de-desarrollo-cambiar}
     ports:
       - "5001:3001"
     depends_on:
